@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yoma Admin Portal — Conversation Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --yoma-red: #C4162A;
+      --yoma-red-hover: #A61122;
+      --card-bg: #FDF9FA;
+      --card-border: #F0E2E5;
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+      --divider: #E4E4E7;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #FFFFFF;
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 32px 64px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .field input[type="date"] {
+      height: 42px;
+      padding: 0 14px;
+      border: 1px solid #D4D4D8;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      min-width: 210px;
+    }
+
+    .btn-primary {
+      height: 42px;
+      padding: 0 22px;
+      background: var(--yoma-red);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover { background: var(--yoma-red-hover); }
+
+    .sim-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline {
+      height: 36px;
+      padding: 0 14px;
+      background: var(--card-bg);
+      color: var(--text-primary);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover { border-color: var(--yoma-red); color: var(--yoma-red); }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+    }
+
+    .dot.paused { background: #A1A1AA; }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 22px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 960px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 540px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 36px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 900px) { .analytics-grid { grid-template-columns: 1fr; } }
+
+    .section-block {
+      border-top: 1px solid var(--divider);
+      padding-top: 22px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      font-weight: 600;
+      padding: 10px 8px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--divider);
+    }
+
+    td {
+      padding: 11px 8px;
+      border-bottom: 1px solid #F4F4F5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    td.num, th.num { text-align: right; font-weight: 600; }
+
+    .chart-wrapper {
+      position: relative;
+      height: 170px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      padding: 12px 4px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+    }
+
+    .bar-pair {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .bar-ai {
+      flex: 1;
+      max-width: 14px;
+      background: var(--yoma-red);
+      border-radius: 2px 2px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .bar-human {
+      flex: 1;
+      max-width: 14px;
+      background: #18181B;
+      border-radius: 2px 2px 0 0;
+      transition: height 0.25s ease;
+    }
+
+    .bar-col:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: 102%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #18181B;
+      color: #FFF;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      z-index: 10;
+    }
+
+    .chart-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .chart-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+
+    .feed-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .feed-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .badge {
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+
+    .badge-ai { background: #FEE2E2; color: var(--yoma-red); }
+    .badge-handover { background: #FEF3C7; color: #B45309; }
+    .badge-resolved { background: #DCFCE7; color: #15803D; }
+    .badge-human { background: #E4E4E7; color: #18181B; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="filter-group">
+        <div class="field">
+          <label for="fromDate">From (UTC)</label>
+          <input type="date" id="fromDate" />
+        </div>
+        <div class="field">
+          <label for="toDate">Through (UTC)</label>
+          <input type="date" id="toDate" />
+        </div>
+        <button class="btn-primary" id="loadBtn">Load Analytics</button>
+      </div>
+
+      <div class="sim-toolbar">
+        <span class="live-pill">
+          <span class="dot" id="simDot"></span>
+          <span id="simStatusText">PostgreSQL Live Sync</span>
+        </span>
+        <button class="btn-outline" onclick="injectScript()">+ Inject Script Event</button>
+        <button class="btn-outline" onclick="injectScript('HANDOVER')">Simulate Handover</button>
+        <button class="btn-outline" onclick="injectScript('RESOLVE')">Simulate Resolve</button>
+        <button class="btn-outline" id="toggleSimBtn" onclick="toggleSimulation()">Pause Cron</button>
+      </div>
+    </div>
+
+    <p class="subtitle" id="periodCaption">Loading UTC analytics window...</p>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total unique conversations</div>
+        <div class="kpi-value" id="kpiUnique">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total AI conversations</div>
+        <div class="kpi-value" id="kpiAi">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Total human conversations</div>
+        <div class="kpi-value" id="kpiHuman">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Resolved conversations</div>
+        <div class="kpi-value" id="kpiResolved">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">AI-only conversations</div>
+        <div class="kpi-value" id="kpiAiOnly">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Handed-over conversations</div>
+        <div class="kpi-value" id="kpiHandedOver">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Human-only conversations</div>
+        <div class="kpi-value" id="kpiHumanOnly">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active (in-progress)</div>
+        <div class="kpi-value" id="kpiActive">—</div>
+      </div>
+    </div>
+
+    <div class="analytics-grid">
+      <div class="section-block">
+        <h2 class="section-title">Conversation routing & resolution breakdown</h2>
+        <p class="section-desc">
+          Handed-over conversations appear in both Total AI and Total Human counts, while being deduplicated in Total Unique Conversations.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Measure</th>
+              <th class="num">Count</th>
+              <th class="num">Share of Unique</th>
+            </tr>
+          </thead>
+          <tbody id="breakdownBody"></tbody>
+        </table>
+      </div>
+
+      <div class="section-block">
+        <h2 class="section-title">Daily conversation trends (AI vs. Human)</h2>
+        <div class="legend">
+          <span><i class="swatch" style="background: var(--yoma-red)"></i> AI Conversations</span>
+          <span><i class="swatch" style="background: #18181B"></i> Human Conversations</span>
+        </div>
+        <div class="chart-wrapper" id="dailyChart"></div>
+        <div class="chart-axis">
+          <span id="axisStart"></span>
+          <span id="axisEnd"></span>
+        </div>
+        <p class="chart-caption" id="chartCaption"></p>
+      </div>
+    </div>
+
+    <div class="section-block">
+      <h2 class="section-title">Recent database script injections & state transitions</h2>
+      <p class="section-desc">Live audit log from PostgreSQL <code>conversation_events</code>.</p>
+      <div class="feed-list" id="eventFeed"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = 'http://localhost:4000/api';
+
+    const today = new Date();
+    const start = new Date();
+    start.setUTCDate(today.getUTCDate() - 13);
+    document.getElementById('fromDate').value = start.toISOString().slice(0, 10);
+    document.getElementById('toDate').value = today.toISOString().slice(0, 10);
+
+    async function fetchAnalytics() {
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+
+      const res = await fetch(`${API_BASE}/analytics?from=${from}&to=${to}`);
+      const data = await res.json();
+      renderDashboard(data);
+    }
+
+    function renderDashboard(data) {
+      const { period, summary, daily, recent_events, simulation_running } = data;
+
+      document.getElementById('periodCaption').textContent =
+        `${period.from} through ${period.to} · UTC. Connected to PostgreSQL live data service.`;
+
+      const dot = document.getElementById('simDot');
+      const statusText = document.getElementById('simStatusText');
+      const toggleBtn = document.getElementById('toggleSimBtn');
+      if (simulation_running) {
+        dot.classList.remove('paused');
+        statusText.textContent = 'PostgreSQL Live Sync (Cron Active)';
+        toggleBtn.textContent = 'Pause Cron';
+      } else {
+        dot.classList.add('paused');
+        statusText.textContent = 'Cron Paused (Manual Inject Ready)';
+        toggleBtn.textContent = 'Resume Cron';
+      }
+
+      document.getElementById('kpiUnique').textContent = summary.unique_conversations;
+      document.getElementById('kpiAi').textContent = summary.ai_conversations;
+      document.getElementById('kpiHuman').textContent = summary.human_conversations;
+      document.getElementById('kpiResolved').textContent = summary.resolved_conversations;
+      document.getElementById('kpiAiOnly').textContent = summary.ai_only_conversations;
+      document.getElementById('kpiHandedOver').textContent = summary.handed_over_conversations;
+      document.getElementById('kpiHumanOnly').textContent = summary.human_only_conversations;
+      document.getElementById('kpiActive').textContent = summary.active_conversations;
+
+      const total = Math.max(summary.unique_conversations, 1);
+      const rows = [
+        ['Total unique conversations', summary.unique_conversations, '100.0%'],
+        ['AI-only conversations', summary.ai_only_conversations, `${((summary.ai_only_conversations / total) * 100).toFixed(1)}%`],
+        ['Handed-over conversations (AI → Human)', summary.handed_over_conversations, `${((summary.handed_over_conversations / total) * 100).toFixed(1)}%`],
+        ['Human-only conversations', summary.human_only_conversations, `${((summary.human_only_conversations / total) * 100).toFixed(1)}%`],
+        ['Resolved handoffs', summary.resolved_handoffs, `${((summary.resolved_handoffs / total) * 100).toFixed(1)}%`],
+        ['Total resolved conversations', summary.resolved_conversations, `${((summary.resolved_conversations / total) * 100).toFixed(1)}%`],
+      ];
+
+      document.getElementById('breakdownBody').innerHTML = rows
+        .map(([label, count, pct]) => `
+          <tr>
+            <td>${label}</td>
+            <td class="num">${count}</td>
+            <td class="num">${pct}</td>
+          </tr>
+        `)
+        .join('');
+
+      const maxVal = Math.max(1, ...daily.map(d => Math.max(d.ai, d.human)));
+      const chartEl = document.getElementById('dailyChart');
+      chartEl.innerHTML = daily
+        .map(d => {
+          const aiPct = Math.round((d.ai / maxVal) * 100);
+          const humanPct = Math.round((d.human / maxVal) * 100);
+          return `
+            <div class="bar-col" data-tooltip="${d.date} · AI: ${d.ai}, Human: ${d.human}">
+              <div class="bar-pair">
+                <div class="bar-ai" style="height: ${aiPct}%"></div>
+                <div class="bar-human" style="height: ${humanPct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      document.getElementById('axisStart').textContent = period.from;
+      document.getElementById('axisEnd').textContent = period.to;
+      document.getElementById('chartCaption').textContent =
+        `Daily AI and Human participation · Maximum daily count: ${maxVal}.`;
+
+      const feedEl = document.getElementById('eventFeed');
+      feedEl.innerHTML = (recent_events || [])
+        .map(ev => {
+          let badgeClass = 'badge-ai';
+          if (ev.event_type === 'HANDED_OVER') badgeClass = 'badge-handover';
+          else if (ev.event_type === 'RESOLVED') badgeClass = 'badge-resolved';
+          else if (ev.event_type === 'CREATED_HUMAN') badgeClass = 'badge-human';
+
+          return `
+            <div class="feed-item">
+              <div>
+                <span class="badge ${badgeClass}">${ev.event_type}</span>
+                <strong style="margin-left:8px">${ev.conversation_id}</strong>
+                <span style="color:var(--text-muted); margin-left:8px">${JSON.stringify(ev.details || {})}</span>
+              </div>
+              <span style="color:var(--text-muted)">${new Date(ev.occurred_at).toUTCString()}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    async function injectScript(action = null) {
+      await fetch(`${API_BASE}/simulate/inject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(action ? { action } : {}),
+      });
+      await fetchAnalytics();
+    }
+
+    async function toggleSimulation() {
+      await fetch(`${API_BASE}/simulate/toggle`, { method: 'POST' });
+      await fetchAnalytics();
+    }
+
+    document.getElementById('loadBtn').addEventListener('click', fetchAnalytics);
+
+    fetchAnalytics();
+    setInterval(fetchAnalytics, 3000);
+  </script>
+</body>
+</html>
